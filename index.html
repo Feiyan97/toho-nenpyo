@@ -29,7 +29,7 @@ window.hatchWidget={
 </script>
 <div style="box-sizing:border-box;font-family:inherit;color:var(--hatch-widget-text);max-width:100%">
 <div style="font-weight:700;font-size:15px;margin-bottom:2px">干支・年号変換（東方年表風）</div>
-<div style="font-size:12px;color:var(--hatch-widget-muted);margin-bottom:10px">魯隠公元年（紀元前722年）から現在まで対照できます。干支は全範囲、日紀（皇紀）は紀元前660年が元年で、それ以前は「日紀前N年」と表示します。中国：東周の王・魯公（紀元前722〜256年）、秦〜清の年号（紀元前221〜1912年、皇帝は廟号・姓諱つき）。朝鮮：三国・渤海・高麗・朝鮮の王年（紀元前57〜1910年、踰年称元）。日本：天皇（紀元前660年〜、日本書紀の紀年）と元号（645年〜、南北朝は両朝）。1年は「元年」と表記します。</div>
+<div style="font-size:12px;color:var(--hatch-widget-muted);margin-bottom:10px">魯隠公元年（紀元前722年）から現在まで対照できます。干支は全範囲、日紀（皇紀）は紀元前660年が元年で、それ以前は「日紀前N年」と表示します。中国：東周の王・魯公（紀元前722〜256年）、秦〜清の年号（紀元前221〜1912年、皇帝は廟号・姓諱つき）。朝鮮：三国・渤海の王年（即位年を元年）、高麗・朝鮮の王年（踰年称元。ただし朝鮮・世祖／中宗／仁祖は『朝鮮王朝実録』の即位年称元）（紀元前57〜1910年）。日本：天皇（紀元前660年〜、日本書紀の紀年）と元号（645年〜、南北朝は両朝）。1年は「元年」と表記します。</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
 <label style="font-size:13px"><select id="bc" style="padding:5px;border:1px solid var(--hatch-widget-border);border-radius:6px;background:var(--hatch-widget-surface);color:var(--hatch-widget-text)"><option value="0">西暦</option><option value="1">紀元前</option></select> <input id="wy" type="number" min="1" max="2100" style="width:80px;padding:5px;border:1px solid var(--hatch-widget-border);border-radius:6px;background:var(--hatch-widget-surface);color:var(--hatch-widget-text)"> 年</label>
 <button id="b1" style="padding:5px 12px;border:1px solid var(--hatch-widget-border);border-radius:6px;background:var(--hatch-widget-accent);color:var(--hatch-widget-on-accent);cursor:pointer">対照</button>
@@ -52,14 +52,14 @@ function yn(n){return n===1?"元年":n+"年";}
 function nikki(y){var n=y+660;return n>=1?yn(n):("前"+(1-n)+"年");}
 function rng(list,y,emp){var r=[];for(var i=0;i<list.length;i++){if(y>=list[i][1]&&y<=list[i][2]){var t=list[i][0]+" "+yn(y-list[i][1]+1);if(emp&&list[i][3])t+="（"+list[i][3]+"）";r.push(t);}}return r;}
 function rngKR(y){var r=[];var F={"高句麗・東明聖王（朱蒙）":1,"百済・温祚王":1,"新羅・赫居世居西干":1,"渤海・高王（大祚栄）":1,"高麗・太祖（王建）":1};for(var i=0;i<KR.length;i++){var s=KR[i][1],e=KR[i][2];var nm=KR[i][0];var imm=(nm.indexOf("高句麗")===0||nm.indexOf("百済")===0||nm.indexOf("新羅")===0||nm.indexOf("渤海")===0||nm.indexOf("渤海")===0);var n=(F[nm]||imm)?(y-s+1):(y-s);if(n>=1&&y<=e)r.push(nm+" "+yn(n));}return r;}
-function rngKRJ(y){var r=[];for(var i=0;i<KRJ.length;i++){var s=KRJ[i][1],e=KRJ[i][2];var y1=(i===0?s:s+1);if(y>=y1&&y<=e){var n=(i===0?y-s+1:y-s);if(n>=1)r.push("朝鮮・"+KRJ[i][0]+" "+yn(n));}}return r;}
+function rngKRJ(y){var r=[];var EX={"世祖":1,"中宗":1,"仁祖":1};for(var i=0;i<KRJ.length;i++){var s=KRJ[i][1],e=KRJ[i][2];var imm=(i===0||EX[KRJ[i][0]]);var y1=(imm?s:s+1);if(y>=y1&&y<=e){var n=(imm?y-s+1:y-s);if(n>=1)r.push("朝鮮・"+KRJ[i][0]+" "+yn(n));}}return r;}
 function rngJE(y){var r=[];for(var i=0;i<JE.length;i++){if(y>=JE[i][1]&&y<=JE[i][2])r.push(JE[i][0]+"天皇");}return r;}
 var REV=[];
 (function(){var F={"高句麗・東明聖王（朱蒙）":1,"百済・温祚王":1,"新羅・赫居世居西干":1,"渤海・高王（大祚栄）":1,"高麗・太祖（王建）":1};
 function add(g,list,mode,pfx,sfx){for(var i=0;i<list.length;i++){REV.push({g:g,label:(pfx||"")+list[i][0]+(sfx&&list[i][0].indexOf("皇后")<0?sfx:""),s:list[i][1],m:(typeof mode==="function"?mode(list[i],i):mode)});}}
 add("中国（周・魯）",ZHOU,0);add("中国（周・魯）",LU,0);add("中国",CN,0);add("中国",CN2,0);
 add("朝鮮",KR,function(r){var nm=r[0];return (F[nm]||nm.indexOf("高句麗")===0||nm.indexOf("百済")===0||nm.indexOf("新羅")===0||nm.indexOf("渤海")===0||nm.indexOf("渤海")===0)?0:1;});
-add("朝鮮",KRJ,function(r,i){return i===0?0:1;},"朝鮮・");
+add("朝鮮",KRJ,function(r,i){return (i===0||r[0]==="世祖"||r[0]==="中宗"||r[0]==="仁祖")?0:1;},"朝鮮・");
 add("日本（元号）",JP,0);
 add("日本（天皇）",JE,0,"","天皇");
 REV.push({g:"朝鮮",label:"満州・大同",s:1932,m:0});
